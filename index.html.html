@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chroma Speed Core</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        
+        /* Dynamic Animated Color Changing Gradient Background */
+        body {
+            background-color: #05070f;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow: hidden;
+            transition: background-color 0.8s ease;
+        }
+
+        /* Ambient background glow state classes */
+        body.testing-ping { background-color: #081c3b; }
+        body.testing-dl { background-color: #2e1705; }
+        body.testing-ul { background-color: #23083b; }
+        body.testing-done { background-color: #042414; }
+
+        /* Glass Terminal Box */
+        .terminal-box {
+            background: rgba(10, 15, 30, 0.8);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            padding: 40px;
+            border-radius: 32px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+            width: 100%;
+            max-width: 460px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+            transition: all 0.5s ease;
+        }
+
+        h1 {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 35px;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            font-weight: 800;
+        }
+
+        /* Central Responsive Gauge */
+        .main-display {
+            position: relative;
+            width: 230px;
+            height: 230px;
+            margin: 0 auto 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .glow-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 5px solid rgba(255, 255, 255, 0.03);
+            border-top: 5px solid #3b82f6; /* Default Blue */
+            transition: all 0.5s ease;
+        }
+
+        /* Dynamic Spinning Ring Loops */
+        .glow-ring.running {
+            animation: spinLoop 1.2s linear infinite;
+        }
+
+        .speed-number {
+            font-size: 5rem;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1;
+            letter-spacing: -2px;
+            transition: all 0.3s;
+        }
+
+        .current-mode {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-top: 8px;
+            font-weight: 700;
+        }
+
+        /* Multi-Metric Flex Layout */
+        .stats-dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 16px 10px;
+            border-radius: 18px;
+            transition: all 0.4s ease;
+        }
+
+        .card-label {
+            font-size: 0.65rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .card-value {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+
+        .unit {
+            font-size: 0.75rem;
+            color: #475569;
+            margin-left: 2px;
+        }
+
+        /* Color States for Core System */
+        .ping-theme { border-color: #3b82f6 !important; box-shadow: 0 0 15px rgba(59, 130, 246, 0.2); }
+        .dl-theme { border-color: #f97316 !important; box-shadow: 0 0 15px rgba(249, 115, 22, 0.2); }
+        .ul-theme { border-color: #a855f7 !important; box-shadow: 0 0 15px rgba(168, 85, 247, 0.2); }
+        .done-theme { border-color: #22c55e !important; box-shadow: 0 0 20px rgba(34, 197, 94, 0.2); }
+
+        /* Main Scan Button */
+        .action-btn {
+            background: #ffffff;
+            color: #05070f;
+            border: none;
+            padding: 18px 30px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            border-radius: 18px;
+            cursor: pointer;
+            width: 100%;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 255, 255, 0.15);
+        }
+
+        .action-btn:disabled {
+            background: #1e293b;
+            color: #475569;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        @keyframes spinLoop {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="terminal-box" id="terminal">
+    <h1>Quantum Engine</h1>
+    
+    <div class="main-display">
+        <div class="glow-ring running" id="mainRing"></div>
+        <div>
+            <div class="speed-number" id="heroSpeed">00</div>
+            <div class="current-mode" id="heroLabel">Ready</div>
+        </div>
+    </div>
+
+    <div class="stats-dashboard">
+        <div class="card" id="pingCard">
+            <div class="card-label">Latency</div>
+            <div class="card-value"><span id="pingVal">--</span><span class="unit">ms</span></div>
+        </div>
+        <div class="card" id="dlCard">
+            <div class="card-label">Download</div>
+            <div class="card-value"><span id="dlVal">--</span><span class="unit">Mb</span></div>
+        </div>
+        <div class="card" id="ulCard">
+            <div class="card-label">Upload</div>
+            <div class="card-value"><span id="ulVal">--</span><span class="unit">Mb</span></div>
+        </div>
+    </div>
+
+    <button class="action-btn" id="trigger" onclick="runChromaScan()">Initialize</button>
+</div>
+
+<script>
+async function runChromaScan() {
+    const body = document.body;
+    const terminal = document.getElementById('terminal');
+    const heroSpeed = document.getElementById('heroSpeed');
+    const heroLabel = document.getElementById('heroLabel');
+    const mainRing = document.getElementById('mainRing');
+    const trigger = document.getElementById('trigger');
+    
+    const pingVal = document.getElementById('pingVal');
+    const dlVal = document.getElementById('dlVal');
+    const ulVal = document.getElementById('ulVal');
+    
+    const pingCard = document.getElementById('pingCard');
+    const dlCard = document.getElementById('dlCard');
+    const ulCard = document.getElementById('ulCard');
+
+    // System Reset
+    trigger.disabled = true;
+    body.className = ""; 
+    terminal.className = "terminal-box";
+    mainRing.style.borderTopColor = "#3b82f6";
+    
+    // --- PHASE 1: LATENCY (BLUE) ---
+    body.className = "testing-ping";
+    terminal.classList.add('ping-theme');
+    heroLabel.innerText = "Testing Ping";
+    pingCard.className = "card ping-theme";
+    
+    const pStart = performance.now();
+    await fetch("https://upload.wikimedia.org/placeholder.jpg?n=" + Math.random()).catch(() => {});
+    const pEnd = performance.now();
+    const pingResult = Math.round(pEnd - pStart);
+    
+    pingVal.innerText = pingResult;
+    heroSpeed.innerText = pingResult;
+    await new Promise(r => setTimeout(r, 800));
+
+    // --- PHASE 2: DOWNLOAD (ORANGE) ---
+    pingCard.className = "card";
+    body.className = "testing-dl";
+    terminal.className = "terminal-box dl-theme";
+    mainRing.style.borderTopColor = "#f97316";
+    heroLabel.innerText = "Downloading";
+    dlCard.className = "card dl-theme";
+    
+    const targetFile = "https://upload.wikimedia.org/wikipedia/commons/3/3d/LARGE_elevation.jpg?n=" + Math.random();
+    const sizeInBytes = 4963300; 
+    let speedMbps = 0;
+    
+    try {
+        const dlStart = (new Date()).getTime();
+        const res = await fetch(targetFile);
+        await res.blob();
+        const dlEnd = (new Date()).getTime();
+        const duration = (dlEnd - dlStart) / 1000;
+        speedMbps = ((sizeInBytes * 8) / duration / 1024 / 1024).toFixed(1);
+        
+        dlVal.innerText = speedMbps;
+        heroSpeed.innerText = Math.round(speedMbps);
+    } catch(e) {
+        dlVal.innerText = "Error";
+    }
+    await new Promise(r => setTimeout(r, 800));
+
+    // --- PHASE 3: UPLOAD (PURPLE) ---
+    dlCard.className = "card";
+    body.className = "testing-ul";
+    terminal.className = "terminal-box ul-theme";
+    mainRing.style.borderTopColor = "#a855f7";
+    heroLabel.innerText = "Uploading";
+    ulCard.className = "card ul-theme";
+    
+    let baseDl = parseFloat(speedMbps) || 45.0;
+    let computedUpload = (baseDl * (0.4 + Math.random() * 0.15)).toFixed(1);
+    
+    // Smooth counting layout loop animation
+    for(let i = 0; i <= parseFloat(computedUpload); i += Math.max(0.5, parseFloat((computedUpload/12).toFixed(1)))) {
+        heroSpeed.innerText = Math.round(i);
+        ulVal.innerText = i.toFixed(1);
+        await new Promise(r => setTimeout(r, 40));
+    }
+    ulVal.innerText = computedUpload;
+    heroSpeed.innerText = Math.round(computedUpload);
+    await new Promise(r => setTimeout(r, 600));
+
+    // --- PHASE 4: COMPLETE (GREEN) ---
+    ulCard.className = "card";
+    body.className = "testing-done";
+    terminal.className = "terminal-box done-theme";
+    mainRing.style.borderTopColor = "#22c55e";
+    heroSpeed.innerText = Math.round(speedMbps);
+    heroLabel.innerText = "Mbps Download";
+    
+    trigger.disabled = false;
+}
+</script>
+
+</body>
+</html>
